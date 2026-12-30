@@ -9,7 +9,7 @@
 import os
 
 host = "https://" + spark.conf.get("spark.databricks.workspaceUrl")
-os.environ['DATABRICKS_TOKEN'] = "dapi314ca2214d8fcc*******"
+os.environ['DATABRICKS_TOKEN'] = os.environ.get("DATABRICKS_TOKEN", "")
 
 index_name="health.default.asclepius_notes_en"
 host = "https://" + spark.conf.get("spark.databricks.workspaceUrl")

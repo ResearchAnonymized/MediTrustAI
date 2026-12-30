@@ -8,7 +8,7 @@ dbutils.library.restartPython()
 # COMMAND ----------
 
 import os
-os.environ['DATABRICKS_TOKEN'] = "dapi314ca2214d8fcc******"
+os.environ['DATABRICKS_TOKEN'] = os.environ.get("DATABRICKS_TOKEN", "")
 
 host = "https://" + spark.conf.get("spark.databricks.workspaceUrl") + "/serving-endpoints/health_chatbot/invocations"
 print(host)
