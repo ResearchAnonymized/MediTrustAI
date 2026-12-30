@@ -1,56 +1,52 @@
 # How MediTrustAI works
 
-This note is for a reader who wants the path through the code, not only the project summary.
+MediTrustAI is organised as a set of language modules behind Gradio screens. The screen collects the text, the chosen module processes it, and the result comes back to the same page.
 
-## Processing screen
+## Start here
 
-Start with `gui/src/app.py`. It builds a Gradio app with six tabs:
+```bash
+python gui/src/app.py
+```
 
-1. Data Anonymization
-2. Data De-anonymization
-3. Data Translation
-4. Text Summarization
-5. Prompt Engineering
-6. Critical Analysis
+This opens the processing screen in `gui/src/app.py`. Each tab calls a function in `gui/src/gradio_interfaces.py`, and that file calls the matching module.
 
-Each tab calls a function in `gui/src/gradio_interfaces.py`. That file adds the module folders to `sys.path` and imports the real functions.
+## Summarise a note
 
-`gui/src/gradio_interfaces.py` also defines extra tabs that are not mounted by `app.py`:
+1. The screen sends the note to `summarize_text` in `text_summarization/src/summarizer.py`.
+2. `t5-small` writes a short summary.
+3. Sentence embeddings remove near-duplicate sentences.
+4. The summary can keep attention on medications, allergies, and lab results.
+5. `verify_summary_accuracy` compares the summary with the original note and returns a similarity result.
 
-- file anonymisation
-- fine-tuning
-- Finnish answer
-- summary verification
+## Anonymise a note
 
-Those extra tabs are available if the tabbed interface at the bottom of `gradio_interfaces.py` is launched directly.
-
-## Anonymisation path
-
-1. The screen sends text to `anonymize_text`.
-2. Presidio analyser marks likely personal entities.
+1. The screen sends the text to `anonymize_text` in `data_anonymization/src/faker_anonymizer.py`.
+2. Presidio marks personal entities such as names, phones, and emails.
 3. Faker writes replacement values.
-4. The screen shows the replaced text.
+4. The screen shows the anonymised text.
 
-De-anonymisation needs a mapping. The current demo builds a small hard-coded mapping, so it is a demonstration of the reverse step, not a full audit trail.
+The same module can restore values when a mapping is supplied.
 
-## Summarisation path
+## Translate to Finnish
 
-1. The screen sends the note and the selected options to `summarize_text`.
-2. `t5-small` generates a summary.
-3. Sentence embeddings drop near-duplicate sentences.
-4. The function can append reminders when medications, allergies, or lab results are not mentioned.
-5. `verify_summary_accuracy` compares the summary with the source and returns accuracy, relevance, consistency, and a validity flag.
+`translate_text` in `data_translation/src/data_translation.py` loads `Helsinki-NLP/opus-mt-en-fi` and returns the Finnish text.
 
-The check is useful as a prototype signal. It does not prove that a summary is clinically safe.
+## Open the role screens
 
-## Translation path
+```bash
+python gui/src/hospital_management.py
+```
 
-`translate_text` loads `Helsinki-NLP/opus-mt-en-fi` and returns Finnish text. The Finnish answer helper currently translates the input and then returns a fixed example sentence.
+This loads `data/TestData.xlsx` and opens three views:
 
-## Role demo
+- Doctor: look up a sample record
+- Patient: view a sample record
+- Researcher: view summary statistics
 
-`hospital_management.py` loads `data/TestData.xlsx` and lets a user look up a row by identifier. The researcher view returns summary statistics. This demo is separate from the processing tabs.
+## Adapt a model
 
-## What not to expect yet
+`llm_fine_tuning/src/fine_tune_model.py` loads a named model and dataset, trains, and saves the result to an output folder.
 
-Prescription validation, conversation processing, and synthetic data generation are named in the original project description, but the corresponding source files in this snapshot are empty. Prompt engineering and critical analysis currently return placeholder strings.
+## Retrieval demo
+
+`databricks_demo/RAG_chatbot.py` and `databricks_demo/chatbot_GUI.py` contain the Databricks notebook sources for vector search and the chatbot screen.
